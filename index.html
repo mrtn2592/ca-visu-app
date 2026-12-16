@@ -5,62 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>La Panetière - Pilotage Réseau</title>
     
-    <!-- Meta tags PWA pour installation native iOS (Safari) et Android (Chrome) -->
+    <!-- Meta tags PWA natifs : pointent vers des fichiers réels pour 100% de compatibilité Chrome & Safari -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="La Panetière">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#231712">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" id="apple-icon">
 
-    <!-- Génération de l'icône Apple Touch haute résolution & enregistrement Service Worker -->
+    <!-- Génération de l'icône Apple Touch Icon & enregistrement Service Worker -->
     <script>
         (function initPWA() {
-            function createPngIcon(size) {
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                ctx.fillStyle = '#231712';
-                ctx.fillRect(0, 0, size, size);
-
-                ctx.strokeStyle = '#D49A3A';
-                ctx.lineWidth = size * 0.03;
+            // Génère l'icône PNG 180x180 pour l'écran d'accueil iOS Safari
+            const canvas = document.createElement('canvas');
+            canvas.width = 180;
+            canvas.height = 180;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#231712';
+            ctx.fillRect(0, 0, 180, 180);
+            ctx.strokeStyle = '#D49A3A';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.arc(90, 90, 68, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#D49A3A';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(90, 126);
+            ctx.lineTo(90, 54);
+            ctx.stroke();
+            [65, 83, 101].forEach((y) => {
                 ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.lineWidth = size * 0.012;
+                ctx.ellipse(77, y - 4, 10, 5, Math.PI / 5, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.beginPath();
-                ctx.arc(size / 2, size / 2, size * 0.32, 0, Math.PI * 2);
-                ctx.stroke();
+                ctx.ellipse(103, y - 4, 10, 5, -Math.PI / 5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            const appleLink = document.getElementById('apple-icon');
+            if (appleLink) appleLink.href = canvas.toDataURL('image/png');
 
-                ctx.fillStyle = '#D49A3A';
-                ctx.strokeStyle = '#D49A3A';
-                ctx.lineWidth = size * 0.024;
-                ctx.lineCap = 'round';
-                ctx.beginPath();
-                ctx.moveTo(size / 2, size * 0.70);
-                ctx.lineTo(size / 2, size * 0.30);
-                ctx.stroke();
-
-                [0.36, 0.46, 0.56].forEach((yRatio) => {
-                    const y = size * yRatio;
-                    ctx.beginPath();
-                    ctx.ellipse(size * 0.43, y - size * 0.025, size * 0.055, size * 0.026, Math.PI / 5, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.beginPath();
-                    ctx.ellipse(size * 0.57, y - size * 0.025, size * 0.055, size * 0.026, -Math.PI / 5, 0, Math.PI * 2);
-                    ctx.fill();
-                });
-                return canvas.toDataURL('image/png');
-            }
-
-            document.getElementById('apple-icon').setAttribute('href', createPngIcon(180));
-
-            if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+            // Enregistrement du Service Worker réel (sw.js)
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+                    navigator.serviceWorker.register('./sw.js', { scope: './' })
+                        .then(() => console.log('Service Worker La Panetière actif'))
+                        .catch((err) => console.warn('Erreur SW:', err));
                 });
             }
         })();
@@ -69,10 +61,10 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts: Plus Jakarta Sans, Playfair Display & Pacifico/Yellowtail pour la signature calligraphique La Panetière -->
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Yellowtail&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Leaflet CSS & JS pour la cartographie -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
@@ -91,7 +83,6 @@
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
                         serif: ['"Playfair Display"', 'serif'],
-                        signature: ['"Yellowtail"', 'cursive'],
                     },
                     colors: {
                         brand: {
@@ -110,7 +101,6 @@
     </script>
 
     <style>
-        /* Verrouillage stricte du viewport pour une expérience 100% native sans scroll */
         html, body {
             height: 100%;
             height: 100dvh;
@@ -123,11 +113,9 @@
             user-select: none;
         }
 
-        /* Gestion des Safe Areas iOS (encoche et barre d'accueil) */
         .pt-safe { padding-top: env(safe-area-inset-top, 12px); }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
 
-        /* Personnalisation Leaflet */
         .leaflet-control-attribution {
             display: none !important;
         }
@@ -135,8 +123,10 @@
             background-color: #E8EAED !important;
             font-family: 'Plus Jakarta Sans', sans-serif !important;
         }
+        .leaflet-tile-pane {
+            filter: grayscale(92%) brightness(103%) contrast(95%);
+        }
 
-        /* Sphères translucides avec effet de superposition */
         .store-sphere {
             border-radius: 9999px;
             transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
@@ -148,7 +138,6 @@
             z-index: 999 !important;
         }
 
-        /* Masquer la barre de défilement sur les filtres horizontaux */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -157,7 +146,6 @@
             scrollbar-width: none;
         }
 
-        /* Panneaux natifs sobres et professionnels */
         .glass-panel {
             background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(16px);
@@ -176,7 +164,6 @@
          ÉCRAN 1 : AUTHENTIFICATION SÉCURISÉE (PRÉREMPLIE)
          ===================================================================== -->
     <div id="auth-screen" class="fixed inset-0 z-50 flex flex-col justify-between bg-brand-brown text-brand-cream p-6 pt-safe pb-safe transition-all duration-500 ease-in-out">
-        <!-- Motif subtil d'arrière-plan -->
         <div class="absolute inset-0 opacity-10 pointer-events-none overflow-hidden">
             <svg class="w-full h-full" viewBox="0 0 400 800" fill="none">
                 <circle cx="350" cy="100" r="220" stroke="#D49A3A" stroke-width="2" stroke-dasharray="8 8"/>
@@ -185,27 +172,15 @@
         </div>
 
         <!-- En-tête Marque -->
-        <div class="relative z-10 flex flex-col items-center text-center mt-6 sm:mt-10">
-            <!-- Cartouche officielle La Panetière -->
-            <div class="px-6 py-4 rounded-3xl bg-[#1A100C] border border-brand-wheat/45 shadow-2xl mb-4 flex flex-col items-center">
-                <div class="flex items-center gap-2.5">
-                    <!-- Emblème Sceau & Gerbe de blé La Panetière -->
-                    <svg class="w-9 h-9 text-brand-wheat shrink-0" viewBox="0 0 48 48" fill="none">
-                        <circle cx="24" cy="24" r="21" stroke="#D49A3A" stroke-width="1.5" stroke-dasharray="3 2"/>
-                        <circle cx="24" cy="24" r="17.5" stroke="#D49A3A" stroke-width="1"/>
-                        <path d="M24 36V12" stroke="#D49A3A" stroke-width="1.8" stroke-linecap="round"/>
-                        <path d="M24 16C20 15 18 12 19 9C22 10 24 13 24 16Z" fill="#D49A3A"/>
-                        <path d="M24 16C28 15 30 12 29 9C26 10 24 13 24 16Z" fill="#D49A3A"/>
-                        <path d="M24 22C19.5 21 17 17.5 18 14C21.5 15 24 18.5 24 22Z" fill="#D49A3A"/>
-                        <path d="M24 22C28.5 21 31 17.5 30 14C26.5 15 24 18.5 24 22Z" fill="#D49A3A"/>
-                        <path d="M24 28C19.5 27 17 23.5 18 20C21.5 21 24 24.5 24 28Z" fill="#D49A3A"/>
-                        <path d="M24 28C28.5 27 31 23.5 30 20C26.5 21 24 24.5 24 28Z" fill="#D49A3A"/>
-                    </svg>
-                    <div class="text-left">
-                        <h1 class="font-signature text-3xl sm:text-4xl text-brand-wheat leading-none tracking-wide drop-shadow">La Panetière</h1>
-                        <span class="block text-[9px] uppercase tracking-[0.26em] text-brand-wheatLight/85 font-semibold mt-0.5">Aux saveurs d'antan</span>
-                    </div>
-                </div>
+        <div class="relative z-10 flex flex-col items-center text-center mt-8 sm:mt-12">
+            <div class="mb-5 flex items-center justify-center">
+                <img src="https://lapanetiere.fr/wp-content/uploads/2022/11/panetiere-logo.svg" 
+                     alt="La Panetière" 
+                     class="h-16 sm:h-20 w-auto object-contain drop-shadow-lg"
+                     onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                <span class="hidden font-sans text-3xl sm:text-4xl font-extrabold uppercase tracking-[0.18em] text-white leading-none">
+                    LA <span class="text-brand-wheat">PANETIÈRE</span>
+                </span>
             </div>
             <span class="text-xs uppercase tracking-[0.22em] text-brand-wheat/90 font-semibold">Espace Direction</span>
             <p class="text-sm text-brand-wheatLight/70 mt-1">Suivi des performances & chiffres d'affaires</p>
@@ -249,20 +224,10 @@
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
             </form>
-
-            <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-brand-wheatLight/60">
-                <span class="flex items-center gap-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-wheat"></i> Accès démo prérempli</span>
-                <span>v2.4 PWA</span>
-            </div>
         </div>
 
-        <!-- Pied de page PWA -->
-        <div class="relative z-10 text-center">
-            <button type="button" id="show-install-guide-auth" class="inline-flex items-center gap-1.5 text-xs text-brand-wheat hover:underline py-2 px-3 rounded-full bg-white/5">
-                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-                <span>Installer l'application sur l'écran d'accueil</span>
-            </button>
-        </div>
+        <!-- Espace inférieur épuré -->
+        <div class="relative z-10 h-4"></div>
     </div>
 
     <!-- =====================================================================
@@ -270,37 +235,28 @@
          ===================================================================== -->
     <div id="app-screen" class="hidden fixed inset-0 w-full h-full flex flex-col bg-brand-cream overflow-hidden">
 
-        <!-- BARRE SUPÉRIEURE FLOTTANTE (HEADER + FILTRE RÉGIONS) -->
+        <!-- BARRE SUPÉRIEURE FLOTTANTE -->
         <header class="absolute top-0 left-0 right-0 z-30 pt-safe px-3 sm:px-5 pointer-events-none">
             <div class="max-w-3xl mx-auto mt-2 flex flex-col gap-2">
 
-                <!-- Bandeau supérieur exécutif avec cartouche officielle La Panetière -->
-                <div class="glass-header text-white rounded-2xl px-3.5 py-2 shadow-xl border border-brand-wheat/30 pointer-events-auto flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-2.5">
-                        <!-- Sceau officiel La Panetière -->
-                        <div class="w-10 h-10 rounded-xl bg-[#1A100C] border border-brand-wheat/50 flex items-center justify-center shrink-0 shadow-inner">
-                            <svg class="w-7 h-7 text-brand-wheat" viewBox="0 0 48 48" fill="none">
-                                <circle cx="24" cy="24" r="21" stroke="#D49A3A" stroke-width="1.5" stroke-dasharray="3 2"/>
-                                <circle cx="24" cy="24" r="17.5" stroke="#D49A3A" stroke-width="1"/>
-                                <path d="M24 36V12" stroke="#D49A3A" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M24 16C20 15 18 12 19 9C22 10 24 13 24 16Z" fill="#D49A3A"/>
-                                <path d="M24 16C28 15 30 12 29 9C26 10 24 13 24 16Z" fill="#D49A3A"/>
-                                <path d="M24 22C19.5 21 17 17.5 18 14C21.5 15 24 18.5 24 22Z" fill="#D49A3A"/>
-                                <path d="M24 22C28.5 21 31 17.5 30 14C26.5 15 24 18.5 24 22Z" fill="#D49A3A"/>
-                                <path d="M24 28C19.5 27 17 23.5 18 20C21.5 21 24 24.5 24 28Z" fill="#D49A3A"/>
-                                <path d="M24 28C28.5 27 31 23.5 30 20C26.5 21 24 24.5 24 28Z" fill="#D49A3A"/>
-                            </svg>
+                <!-- Bandeau supérieur exécutif avec logo officiel La Panetière -->
+                <div class="glass-header text-white rounded-2xl px-3.5 py-2.5 shadow-xl border border-brand-wheat/30 pointer-events-auto flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="flex items-center justify-center shrink-0">
+                            <img src="https://lapanetiere.fr/wp-content/uploads/2022/11/panetiere-logo.svg" 
+                                 alt="La Panetière" 
+                                 class="h-8 sm:h-9 w-auto object-contain"
+                                 onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                            <span class="hidden font-sans text-xs sm:text-sm font-extrabold uppercase tracking-[0.14em] text-white leading-none">
+                                LA <span class="text-brand-wheat">PANETIÈRE</span>
+                            </span>
                         </div>
-                        <div>
-                            <div class="flex flex-col">
-                                <h2 class="font-signature text-[22px] sm:text-2xl text-brand-wheat leading-none tracking-wide">La Panetière</h2>
-                                <span class="text-[8px] uppercase tracking-[0.22em] text-brand-wheatLight/80 font-semibold leading-none mt-0.5">Aux saveurs d'antan</span>
-                            </div>
-                            <p id="region-summary-text" class="text-[11px] text-white/75 mt-1 leading-none">France entière • 27 boutiques</p>
+                        <div class="min-w-0 border-l border-white/15 pl-3">
+                            <p id="region-summary-text" class="text-xs sm:text-sm font-semibold text-white/90 leading-tight truncate">27 boutiques</p>
                         </div>
                     </div>
 
-                    <!-- KPI Évolution Moyenne + Bouton Verrouillage uniquement -->
+                    <!-- KPI Évolution Moyenne + Bouton Verrouillage -->
                     <div class="flex items-center gap-2 shrink-0">
                         <div id="global-kpi-pill" class="px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/30 text-right">
                             <span class="block text-[9px] uppercase tracking-wider text-emerald-300/80 leading-none">Évol. CA</span>
@@ -321,7 +277,7 @@
                         </div>
                         <select id="region-select" aria-label="Filtrer par région"
                             class="w-full appearance-none glass-panel border border-brand-brown/15 text-brand-brown font-semibold text-xs sm:text-sm rounded-xl pl-9 pr-9 py-2.5 shadow-md focus:outline-none focus:ring-2 focus:ring-brand-wheat cursor-pointer">
-                            <option value="ALL">Toutes les régions (France)</option>
+                            <option value="ALL">France</option>
                             <option value="Occitanie">Occitanie</option>
                             <option value="Nouvelle-Aquitaine">Nouvelle-Aquitaine</option>
                             <option value="Provence-Alpes-Côte d'Azur">Provence-Alpes-Côte d'Azur</option>
@@ -332,7 +288,6 @@
                         </div>
                     </div>
 
-                    <!-- Bouton Recentrer la vue -->
                     <button id="btn-reset-zoom" class="glass-panel border border-brand-brown/15 text-brand-brown px-3 py-2.5 rounded-xl shadow-md hover:bg-white active:scale-95 transition flex items-center gap-1.5 text-xs font-semibold shrink-0" title="Recentrer la carte">
                         <i data-lucide="maximize-2" class="w-4 h-4 text-brand-wheat"></i>
                         <span class="hidden sm:inline">Vue globale</span>
@@ -353,29 +308,24 @@
             </button>
         </div>
 
-        <!-- =================================================================
-             BOTTOM SHEET (TIROIR NATIF DÉTAIL D'UNE BOULANGERIE)
-             ================================================================= -->
+        <!-- BOTTOM SHEET (TIROIR NATIF DÉTAIL D'UNE BOULANGERIE) -->
         <div id="store-sheet" class="fixed inset-x-0 bottom-0 z-40 transform translate-y-full transition-transform duration-300 ease-out pb-safe px-3 sm:px-0 pointer-events-none">
             <div class="max-w-lg mx-auto bg-brand-cream border border-brand-brown/15 rounded-t-3xl sm:rounded-3xl sm:mb-5 shadow-2xl p-5 pointer-events-auto relative">
-                <!-- Poignée visuelle façon iOS -->
                 <div class="w-10 h-1 bg-brand-brown/20 rounded-full mx-auto mb-3"></div>
 
                 <button id="close-sheet" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-brand-brown/10 hover:bg-brand-brown/20 flex items-center justify-center text-brand-brown transition">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
 
-                <!-- En-tête magasin -->
                 <div class="pr-8">
                     <span id="sheet-region" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-wheat/20 text-brand-brown mb-1">Occitanie</span>
-                    <h3 id="sheet-name" class="font-serif text-xl font-bold text-brand-brown leading-snug">La Panetière - Toulouse Capitole</h3>
+                    <h3 id="sheet-name" class="font-sans text-lg sm:text-xl font-bold tracking-tight text-brand-brown leading-snug">La Panetière - Toulouse Capitole</h3>
                     <p id="sheet-address" class="text-xs text-brand-brown/70 flex items-center gap-1 mt-1">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-wheat shrink-0"></i>
                         <span>14 Rue Alsace-Lorraine, 31000 Toulouse</span>
                     </p>
                 </div>
 
-                <!-- Cartes Chiffres d'Affaires -->
                 <div class="grid grid-cols-3 gap-2.5 mt-4">
                     <div class="bg-white rounded-2xl p-3 border border-brand-brown/10">
                         <span class="block text-[10px] uppercase tracking-wider text-brand-brown/60 font-semibold">CA N-1</span>
@@ -391,82 +341,26 @@
                     </div>
                 </div>
 
-                <!-- Barre de progression visuelle -->
-                <div class="mt-4 bg-white rounded-2xl p-3 border border-brand-brown/10">
-                    <div class="flex justify-between text-xs font-medium mb-1.5">
-                        <span class="text-brand-brown/70">Écart net annuel</span>
-                        <span id="sheet-diff-eur" class="font-bold text-brand-sage">+140 800 €</span>
-                    </div>
-                    <div class="w-full h-2 bg-brand-brown/10 rounded-full overflow-hidden">
-                        <div id="sheet-progress-bar" class="h-full bg-brand-sage rounded-full transition-all duration-500" style="width: 72%;"></div>
-                    </div>
+                <div class="mt-3 bg-white rounded-2xl px-4 py-3 border border-brand-brown/10 flex items-center justify-between">
+                    <span class="text-xs font-medium text-brand-brown/70">Écart net annuel</span>
+                    <span id="sheet-diff-eur" class="text-sm font-bold text-brand-sage">+140 800 €</span>
                 </div>
             </div>
         </div>
 
-        <!-- =================================================================
-             MODALE CLASSEMENT RÉGIONAL / NATIONAL (SANS SCROLL GLOBAL)
-             ================================================================= -->
+        <!-- MODALE CLASSEMENT RÉGIONAL / NATIONAL -->
         <div id="ranking-modal" class="hidden fixed inset-0 z-40 bg-brand-brown/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-brand-cream w-full max-w-lg max-h-[82dvh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-brand-brown/15">
                 <div class="p-4 bg-brand-brown text-white flex items-center justify-between shrink-0">
                     <div>
-                        <h3 class="font-serif font-bold text-lg">Performance des Boutiques</h3>
+                        <h3 class="font-sans font-bold tracking-tight text-base sm:text-lg">Performance des Boutiques</h3>
                         <p id="ranking-subtitle" class="text-xs text-brand-wheatLight/80">Triées par variation de CA</p>
                     </div>
                     <button id="close-ranking" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
-                <div id="ranking-list" class="p-3 overflow-y-auto space-y-2 flex-1">
-                    <!-- Injecté dynamiquement en JS -->
-                </div>
-            </div>
-        </div>
-
-        <!-- =================================================================
-             MODALE GUIDE D'INSTALLATION PWA (iOS SAFARI & ANDROID CHROME)
-             ================================================================= -->
-        <div id="install-modal" class="hidden fixed inset-0 z-50 bg-brand-brown/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div class="bg-brand-cream w-full max-w-md rounded-3xl shadow-2xl p-6 border border-brand-wheat/40 relative">
-                <button id="close-install" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-brand-brown/10 flex items-center justify-center text-brand-brown">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-                <div class="w-12 h-12 rounded-2xl bg-brand-wheat/20 text-brand-brown flex items-center justify-center mb-3">
-                    <i data-lucide="smartphone" class="w-6 h-6 text-brand-wheat"></i>
-                </div>
-                <h3 class="font-serif text-xl font-bold text-brand-brown">Installer l'application</h3>
-                <p class="text-xs text-brand-brown/75 mt-1">Ajoutez <strong>La Panetière Pilotage</strong> sur votre écran d'accueil pour un accès plein écran instantané sans barre de navigateur.</p>
-
-                <div id="native-prompt-container" class="hidden mt-4">
-                    <button id="trigger-native-install" class="w-full py-3 px-4 bg-brand-brown text-brand-wheat font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Installer maintenant</span>
-                    </button>
-                </div>
-
-                <div class="mt-4 space-y-3 text-xs text-brand-brown">
-                    <div class="bg-white p-3 rounded-2xl border border-brand-brown/10">
-                        <p class="font-bold text-brand-brown flex items-center gap-1.5 mb-1">
-                            <span>🍏 Sur iPhone / iPad (Safari) :</span>
-                        </p>
-                        <ol class="list-decimal list-inside space-y-1 text-brand-brown/80">
-                            <li>Appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut) en bas de Safari.</li>
-                            <li>Faites défiler et sélectionnez <strong>« Sur l'écran d'accueil »</strong>.</li>
-                            <li>Appuyez sur <strong>Ajouter</strong> en haut à droite.</li>
-                        </ol>
-                    </div>
-
-                    <div class="bg-white p-3 rounded-2xl border border-brand-brown/10">
-                        <p class="font-bold text-brand-brown flex items-center gap-1.5 mb-1">
-                            <span>🤖 Sur Android (Chrome) :</span>
-                        </p>
-                        <ol class="list-decimal list-inside space-y-1 text-brand-brown/80">
-                            <li>Appuyez sur le menu <strong>⋮</strong> en haut à droite de Chrome.</li>
-                            <li>Sélectionnez <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</li>
-                        </ol>
-                    </div>
-                </div>
+                <div id="ranking-list" class="p-3 overflow-y-auto space-y-2 flex-1"></div>
             </div>
         </div>
 
@@ -476,70 +370,45 @@
          LOGIQUE APPLICATIVE JAVASCRIPT
          ===================================================================== -->
     <script>
-        /**
-         * =========================================================================
-         * CONFIGURATION DE LA SOURCE DE DONNÉES (CSV DISTANT) & AUTHENTIFICATION
-         * =========================================================================
-         */
         const APP_CONFIG = {
-            // 1. Passez USE_LIVE_CSV à true lorsque votre fichier CSV sera hébergé en ligne
             USE_LIVE_CSV: false,
-
-            // 2. Renseignez ici l'URL directe vers votre fichier CSV (HTTPS recommandé)
-            // Colonnes attendues : nom, adresse, region, lat, lng, ca_n_moins_1, ca_actuel
             CSV_DATA_URL: "https://votre-domaine.fr/donnees/magasins_la_panetiere.csv",
-
-            // Identifiants de démonstration préremplis
             AUTH_DEMO: {
                 email: "direction.reseau@lapanetiere.fr",
                 password: "Fournil2026!"
             }
         };
 
-        /**
-         * =========================================================================
-         * JEUX DE DONNÉES FACTICES (VRAIES BOUTIQUES LA PANETIÈRE EN FRANCE,
-         * VARIATIONS DE CHIFFRE D'AFFAIRES FICTIVES ENTRE -50% ET +50%)
-         * =========================================================================
-         */
         const MOCK_STORES = [
-            // OCCITANIE (Berceau historique aveyronnais & grand Sud-Ouest)
-            { id: 1, nom: "La Panetière - Villefranche Causseroux (Siège)", adresse: "Lieu-dit Causseroux, 12200 Villefranche-de-Rouergue", region: "Occitanie", lat: 44.3412, lng: 2.0258, ca_n_moins_1: 890000, ca_actuel: 1210400 }, // +36%
-            { id: 2, nom: "La Panetière - Villefranche République", adresse: "10 Place de la République, 12200 Villefranche-de-Rouergue", region: "Occitanie", lat: 44.3516, lng: 2.0375, ca_n_moins_1: 640000, ca_actuel: 736000 }, // +15%
-            { id: 3, nom: "La Panetière - Toulouse Saint-Exupéry", adresse: "174 Avenue Antoine de Saint-Exupéry, 31400 Toulouse", region: "Occitanie", lat: 43.5784, lng: 1.4665, ca_n_moins_1: 920000, ca_actuel: 1269600 }, // +38%
-            { id: 4, nom: "La Panetière - Toulouse André Vasseur", adresse: "31 Rue André Vasseur, 31200 Toulouse", region: "Occitanie", lat: 43.6268, lng: 1.4712, ca_n_moins_1: 780000, ca_actuel: 951600 }, // +22%
-            { id: 5, nom: "La Panetière - Toulouse États-Unis", adresse: "168 Avenue des États-Unis, 31200 Toulouse", region: "Occitanie", lat: 43.6352, lng: 1.4345, ca_n_moins_1: 810000, ca_actuel: 688500 }, // -15%
-            { id: 6, nom: "La Panetière - Toulouse Rangueil", adresse: "2 Rue Auguste Comte Lafourcade, 31400 Toulouse", region: "Occitanie", lat: 43.5715, lng: 1.4582, ca_n_moins_1: 670000, ca_actuel: 455600 }, // -32%
-            { id: 7, nom: "La Panetière P'tit Resto - Quint-Fonsegrives", adresse: "5 Boulevard des Pyrénées, 31130 Quint-Fonsegrives", region: "Occitanie", lat: 43.5835, lng: 1.5422, ca_n_moins_1: 740000, ca_actuel: 947200 }, // +28%
-            { id: 8, nom: "La Panetière - Tournefeuille Marquisat", adresse: "85 bis Avenue du Marquisat, 31170 Tournefeuille", region: "Occitanie", lat: 43.5852, lng: 1.3485, ca_n_moins_1: 690000, ca_actuel: 565800 }, // -18%
-            { id: 9, nom: "La Panetière - Colomiers Tinée", adresse: "3 Allée de la Tinée, 31770 Colomiers", region: "Occitanie", lat: 43.6118, lng: 1.3342, ca_n_moins_1: 710000, ca_actuel: 844900 }, // +19%
-            { id: 10, nom: "La Panetière - Blagnac Pasteur", adresse: "27 Rue Pasteur, 31700 Blagnac", region: "Occitanie", lat: 43.6358, lng: 1.3915, ca_n_moins_1: 760000, ca_actuel: 980400 }, // +29%
-            { id: 11, nom: "La Panetière - Albi François Verdier", adresse: "102 Avenue François Verdier, 81000 Albi", region: "Occitanie", lat: 43.9225, lng: 2.1384, ca_n_moins_1: 630000, ca_actuel: 718200 }, // +14%
-            { id: 12, nom: "La Panetière - Albi Colonel Teyssier", adresse: "246 Avenue Colonel Teyssier, 81000 Albi", region: "Occitanie", lat: 43.9188, lng: 2.1645, ca_n_moins_1: 580000, ca_actuel: 371200 }, // -36%
-            { id: 13, nom: "La Panetière - Gaillac Charles de Gaulle", adresse: "2 Avenue Charles de Gaulle, 81600 Gaillac", region: "Occitanie", lat: 43.9015, lng: 1.8965, ca_n_moins_1: 550000, ca_actuel: 616000 }, // +12%
-            { id: 14, nom: "La Panetière - Montauban Voltaire", adresse: "46 Rue Voltaire, 82000 Montauban", region: "Occitanie", lat: 44.0112, lng: 1.3485, ca_n_moins_1: 680000, ca_actuel: 843200 }, // +24%
-            { id: 15, nom: "La Panetière - Cahors Regourd", adresse: "Rond-Point Regourd, 46000 Cahors", region: "Occitanie", lat: 44.4582, lng: 1.4325, ca_n_moins_1: 610000, ca_actuel: 494100 }, // -19%
-            { id: 16, nom: "La Panetière - Figeac Juskiewenski", adresse: "Boulevard Georges Juskiewenski, 46100 Figeac", region: "Occitanie", lat: 44.6085, lng: 2.0315, ca_n_moins_1: 590000, ca_actuel: 737500 }, // +25%
-            { id: 17, nom: "La Panetière - Montpellier Languedoc", adresse: "427 Avenue des États du Languedoc, 34000 Montpellier", region: "Occitanie", lat: 43.6062, lng: 3.8925, ca_n_moins_1: 880000, ca_actuel: 1302400 }, // +48%
-            { id: 18, nom: "La Panetière - Béziers Maréchal Foch", adresse: "23 Avenue Maréchal Foch, 34500 Béziers", region: "Occitanie", lat: 43.3412, lng: 3.2185, ca_n_moins_1: 620000, ca_actuel: 465000 }, // -25%
-
-            // NOUVELLE-AQUITAINE
-            { id: 19, nom: "La Panetière - Artigues-près-Bordeaux", adresse: "1 Avenue du Millac, 33370 Artigues-près-Bordeaux", region: "Nouvelle-Aquitaine", lat: 44.8582, lng: -0.4915, ca_n_moins_1: 840000, ca_actuel: 1125600 }, // +34%
-            { id: 20, nom: "La Panetière - Pau Boulevard de la Paix", adresse: "173 Boulevard de la Paix, 64000 Pau", region: "Nouvelle-Aquitaine", lat: 43.3185, lng: -0.3542, ca_n_moins_1: 730000, ca_actuel: 883300 }, // +21%
-            { id: 21, nom: "La Panetière Atelier - Pau Mermoz", adresse: "20 Avenue Jean Mermoz, 64000 Pau", region: "Nouvelle-Aquitaine", lat: 43.3112, lng: -0.3715, ca_n_moins_1: 690000, ca_actuel: 400200 }, // -42%
-            { id: 22, nom: "La Panetière - Brive André Malraux", adresse: "3 Avenue André Malraux, 19100 Brive-la-Gaillarde", region: "Nouvelle-Aquitaine", lat: 45.1585, lng: 1.5312, ca_n_moins_1: 650000, ca_actuel: 760500 }, // +17%
-            { id: 23, nom: "La Panetière - Brive Cyprien Faurie", adresse: "15 Avenue Cyprien Faurie, 19100 Brive-la-Gaillarde", region: "Nouvelle-Aquitaine", lat: 45.1512, lng: 1.5245, ca_n_moins_1: 540000, ca_actuel: 491400 }, // -9%
-            { id: 24, nom: "La Panetière - Agen Le Passage", adresse: "Avenue de la Marne, 47520 Le Passage", region: "Nouvelle-Aquitaine", lat: 44.1985, lng: 0.6015, ca_n_moins_1: 610000, ca_actuel: 823500 }, // +35%
-            { id: 25, nom: "La Panetière - La Rochelle Albert 1er", adresse: "18 Rue Albert 1er, 17000 La Rochelle", region: "Nouvelle-Aquitaine", lat: 46.1615, lng: -1.1512, ca_n_moins_1: 770000, ca_actuel: 1093400 }, // +42%
-
-            // PROVENCE-ALPES-CÔTE D'AZUR
-            { id: 26, nom: "La Panetière - Plan-de-Cuques (Marseille)", adresse: "75 Avenue Frédéric Chevillon, 13380 Plan-de-Cuques", region: "Provence-Alpes-Côte d'Azur", lat: 43.3465, lng: 5.4625, ca_n_moins_1: 820000, ca_actuel: 992200 }, // +21%
-
-            // AUVERGNE-RHÔNE-ALPES
-            { id: 27, nom: "La Panetière - Mauriac Gare", adresse: "5 Avenue de la Gare, 15200 Mauriac", region: "Auvergne-Rhône-Alpes", lat: 45.2185, lng: 2.3315, ca_n_moins_1: 510000, ca_actuel: 265200 } // -48%
+            { id: 1, nom: "La Panetière - Villefranche Causseroux (Siège)", adresse: "Lieu-dit Causseroux, 12200 Villefranche-de-Rouergue", region: "Occitanie", lat: 44.3412, lng: 2.0258, ca_n_moins_1: 890000, ca_actuel: 1210400 },
+            { id: 2, nom: "La Panetière - Villefranche République", adresse: "10 Place de la République, 12200 Villefranche-de-Rouergue", region: "Occitanie", lat: 44.3516, lng: 2.0375, ca_n_moins_1: 640000, ca_actuel: 736000 },
+            { id: 3, nom: "La Panetière - Toulouse Saint-Exupéry", adresse: "174 Avenue Antoine de Saint-Exupéry, 31400 Toulouse", region: "Occitanie", lat: 43.5784, lng: 1.4665, ca_n_moins_1: 920000, ca_actuel: 1269600 },
+            { id: 4, nom: "La Panetière - Toulouse André Vasseur", adresse: "31 Rue André Vasseur, 31200 Toulouse", region: "Occitanie", lat: 43.6268, lng: 1.4712, ca_n_moins_1: 780000, ca_actuel: 951600 },
+            { id: 5, nom: "La Panetière - Toulouse États-Unis", adresse: "168 Avenue des États-Unis, 31200 Toulouse", region: "Occitanie", lat: 43.6352, lng: 1.4345, ca_n_moins_1: 810000, ca_actuel: 688500 },
+            { id: 6, nom: "La Panetière - Toulouse Rangueil", adresse: "2 Rue Auguste Comte Lafourcade, 31400 Toulouse", region: "Occitanie", lat: 43.5715, lng: 1.4582, ca_n_moins_1: 670000, ca_actuel: 455600 },
+            { id: 7, nom: "La Panetière P'tit Resto - Quint-Fonsegrives", adresse: "5 Boulevard des Pyrénées, 31130 Quint-Fonsegrives", region: "Occitanie", lat: 43.5835, lng: 1.5422, ca_n_moins_1: 740000, ca_actuel: 947200 },
+            { id: 8, nom: "La Panetière - Tournefeuille Marquisat", adresse: "85 bis Avenue du Marquisat, 31170 Tournefeuille", region: "Occitanie", lat: 43.5852, lng: 1.3485, ca_n_moins_1: 690000, ca_actuel: 565800 },
+            { id: 9, nom: "La Panetière - Colomiers Tinée", adresse: "3 Allée de la Tinée, 31770 Colomiers", region: "Occitanie", lat: 43.6118, lng: 1.3342, ca_n_moins_1: 710000, ca_actuel: 844900 },
+            { id: 10, nom: "La Panetière - Blagnac Pasteur", adresse: "27 Rue Pasteur, 31700 Blagnac", region: "Occitanie", lat: 43.6358, lng: 1.3915, ca_n_moins_1: 760000, ca_actuel: 980400 },
+            { id: 11, nom: "La Panetière - Albi François Verdier", adresse: "102 Avenue François Verdier, 81000 Albi", region: "Occitanie", lat: 43.9225, lng: 2.1384, ca_n_moins_1: 630000, ca_actuel: 718200 },
+            { id: 12, nom: "La Panetière - Albi Colonel Teyssier", adresse: "246 Avenue Colonel Teyssier, 81000 Albi", region: "Occitanie", lat: 43.9188, lng: 2.1645, ca_n_moins_1: 580000, ca_actuel: 371200 },
+            { id: 13, nom: "La Panetière - Gaillac Charles de Gaulle", adresse: "2 Avenue Charles de Gaulle, 81600 Gaillac", region: "Occitanie", lat: 43.9015, lng: 1.8965, ca_n_moins_1: 550000, ca_actuel: 616000 },
+            { id: 14, nom: "La Panetière - Montauban Voltaire", adresse: "46 Rue Voltaire, 82000 Montauban", region: "Occitanie", lat: 44.0112, lng: 1.3485, ca_n_moins_1: 680000, ca_actuel: 843200 },
+            { id: 15, nom: "La Panetière - Cahors Regourd", adresse: "Rond-Point Regourd, 46000 Cahors", region: "Occitanie", lat: 44.4582, lng: 1.4325, ca_n_moins_1: 610000, ca_actuel: 494100 },
+            { id: 16, nom: "La Panetière - Figeac Juskiewenski", adresse: "Boulevard Georges Juskiewenski, 46100 Figeac", region: "Occitanie", lat: 44.6085, lng: 2.0315, ca_n_moins_1: 590000, ca_actuel: 737500 },
+            { id: 17, nom: "La Panetière - Montpellier Languedoc", adresse: "427 Avenue des États du Languedoc, 34000 Montpellier", region: "Occitanie", lat: 43.6062, lng: 3.8925, ca_n_moins_1: 880000, ca_actuel: 1302400 },
+            { id: 18, nom: "La Panetière - Béziers Maréchal Foch", adresse: "23 Avenue Maréchal Foch, 34500 Béziers", region: "Occitanie", lat: 43.3412, lng: 3.2185, ca_n_moins_1: 620000, ca_actuel: 465000 },
+            { id: 19, nom: "La Panetière - Artigues-près-Bordeaux", adresse: "1 Avenue du Millac, 33370 Artigues-près-Bordeaux", region: "Nouvelle-Aquitaine", lat: 44.8582, lng: -0.4915, ca_n_moins_1: 840000, ca_actuel: 1125600 },
+            { id: 20, nom: "La Panetière - Pau Boulevard de la Paix", adresse: "173 Boulevard de la Paix, 64000 Pau", region: "Nouvelle-Aquitaine", lat: 43.3185, lng: -0.3542, ca_n_moins_1: 730000, ca_actuel: 883300 },
+            { id: 21, nom: "La Panetière Atelier - Pau Mermoz", adresse: "20 Avenue Jean Mermoz, 64000 Pau", region: "Nouvelle-Aquitaine", lat: 43.3112, lng: -0.3715, ca_n_moins_1: 690000, ca_actuel: 400200 },
+            { id: 22, nom: "La Panetière - Brive André Malraux", adresse: "3 Avenue André Malraux, 19100 Brive-la-Gaillarde", region: "Nouvelle-Aquitaine", lat: 45.1585, lng: 1.5312, ca_n_moins_1: 650000, ca_actuel: 760500 },
+            { id: 23, nom: "La Panetière - Brive Cyprien Faurie", adresse: "15 Avenue Cyprien Faurie, 19100 Brive-la-Gaillarde", region: "Nouvelle-Aquitaine", lat: 45.1512, lng: 1.5245, ca_n_moins_1: 540000, ca_actuel: 491400 },
+            { id: 24, nom: "La Panetière - Agen Le Passage", adresse: "Avenue de la Marne, 47520 Le Passage", region: "Nouvelle-Aquitaine", lat: 44.1985, lng: 0.6015, ca_n_moins_1: 610000, ca_actuel: 823500 },
+            { id: 25, nom: "La Panetière - La Rochelle Albert 1er", adresse: "18 Rue Albert 1er, 17000 La Rochelle", region: "Nouvelle-Aquitaine", lat: 46.1615, lng: -1.1512, ca_n_moins_1: 770000, ca_actuel: 1093400 },
+            { id: 26, nom: "La Panetière - Plan-de-Cuques (Marseille)", adresse: "75 Avenue Frédéric Chevillon, 13380 Plan-de-Cuques", region: "Provence-Alpes-Côte d'Azur", lat: 43.3465, lng: 5.4625, ca_n_moins_1: 820000, ca_actuel: 992200 },
+            { id: 27, nom: "La Panetière - Mauriac Gare", adresse: "5 Avenue de la Gare, 15200 Mauriac", region: "Auvergne-Rhône-Alpes", lat: 45.2185, lng: 2.3315, ca_n_moins_1: 510000, ca_actuel: 265200 }
         ];
 
-        // Coordonnées et niveaux de zoom par région française
         const REGION_BOUNDS = {
             "ALL": { center: [44.8, 1.8], zoom: 6 },
             "Occitanie": { center: [43.85, 2.15], zoom: 8 },
@@ -548,16 +417,12 @@
             "Auvergne-Rhône-Alpes": { center: [45.22, 2.33], zoom: 10 }
         };
 
-        // Variables d'état global
         let map = null;
         let markersLayer = null;
         let allStores = [];
         let currentRegion = "ALL";
         let deferredInstallPrompt = null;
 
-        /**
-         * Écoute de l'événement natif d'installation Android / Chrome
-         */
         function setupPWA() {
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
@@ -567,9 +432,6 @@
             });
         }
 
-        /**
-         * Chargement et normalisation des données (Fictives ou CSV distant)
-         */
         async function loadStoresData() {
             if (APP_CONFIG.USE_LIVE_CSV && APP_CONFIG.CSV_DATA_URL.startsWith('http')) {
                 try {
@@ -606,7 +468,6 @@
                 }
             }
 
-            // Calcul des variations sur les données fictives
             return MOCK_STORES.map(store => {
                 const variation = ((store.ca_actuel - store.ca_n_moins_1) / store.ca_n_moins_1) * 100;
                 return {
@@ -616,56 +477,33 @@
             });
         }
 
-        /**
-         * Initialisation de la carte interactive Leaflet
-         */
         function initMap() {
             if (map) return;
 
             map = L.map('map', {
                 center: REGION_BOUNDS["ALL"].center,
                 zoom: REGION_BOUNDS["ALL"].zoom,
-                zoomControl: false, // On garde l'interface épurée mobile
+                zoomControl: false,
                 attributionControl: false
             });
 
-            // Fond de carte Esri World Gray Canvas (sans clé API, sans routes, sans frontières maritimes ni reliefs)
-            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 16
-            }).addTo(map);
-
-            // Couche de libellés épurés (villes et régions uniquement)
-            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 16
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 18
             }).addTo(map);
 
             markersLayer = L.layerGroup().addTo(map);
 
-            // Fermer le tiroir magasin si on touche la carte
-            map.on('click', () => {
-                closeStoreSheet();
-            });
-
-            // Réajuster proportionnellement la taille des cercles lors du zoom / dézoom
-            map.on('zoomend', () => {
-                updateMarkerSizesForZoom();
-            });
+            map.on('click', () => closeStoreSheet());
+            map.on('zoomend', () => updateMarkerSizesForZoom());
         }
 
-        /**
-         * Calcul du rayon visuel du cercle proportionnel à |variation| ET adapté au niveau de zoom
-         */
         function getCircleRadius(variation, zoomLevel = 6) {
             const absVar = Math.min(Math.abs(variation), 50);
-            // Facteur d'échelle selon le zoom (ex: zoom 5 -> 0.45x, zoom 6 -> 0.6x, zoom 8 -> 0.95x, zoom 11+ -> 1.35x)
             const zoomFactor = Math.min(Math.max(0.4 + (zoomLevel - 5) * 0.16, 0.35), 1.45);
             const baseRadius = 11 + (absVar / 50) * 25;
             return Math.max(6, Math.round(baseRadius * zoomFactor));
         }
 
-        /**
-         * Met à jour la taille des marqueurs existants sans recréer toute la couche
-         */
         function updateMarkerSizesForZoom() {
             if (!map || !markersLayer) return;
             const currentZoom = map.getZoom();
@@ -686,16 +524,12 @@
                             sphere.style.height = `${diameter}px`;
                         }
                     }
-                    // Synchroniser les options de l'icône Leaflet
                     marker.options.icon.options.iconSize = [diameter, diameter];
                     marker.options.icon.options.iconAnchor = [radius, radius];
                 }
             });
         }
 
-        /**
-         * Rendu des marqueurs et mise à jour des KPI selon la région choisie
-         */
         function renderMapAndKPIs(regionFilter = "ALL") {
             currentRegion = regionFilter;
             markersLayer.clearLayers();
@@ -704,11 +538,8 @@
                 ? allStores
                 : allStores.filter(s => s.region === regionFilter);
 
-            // Tri décroissant par taille : les plus grosses sphères sont dessinées en premier (dessous)
-            // et les plus petites au-dessus, garantissant qu'aucune boutique n'est cachée ou incliquable
             const sortedForRender = [...filtered].sort((a, b) => Math.abs(b.variation) - Math.abs(a.variation));
 
-            // Calcul des KPI agrégés de la zone
             let totalPrev = 0;
             let totalCurr = 0;
             const currentZoom = map ? map.getZoom() : 6;
@@ -721,8 +552,6 @@
                 const radius = getCircleRadius(store.variation, currentZoom);
                 const diameter = radius * 2;
 
-                // Sphère translucide : intérieur semi-transparent pour voir les magasins superposés
-                // avec contour net pour délimiter chaque magasin
                 const fillColor = isPositive ? 'rgba(36, 106, 77, 0.42)' : 'rgba(184, 58, 45, 0.42)';
                 const strokeColor = isPositive ? '#1B523B' : '#962B20';
 
@@ -739,7 +568,6 @@
                     iconAnchor: [radius, radius]
                 });
 
-                // zIndexOffset assure que les plus petites sphères restent accessibles au clic par-dessus les grandes
                 const marker = L.marker([store.lat, store.lng], {
                     icon: customIcon,
                     zIndexOffset: index * 10
@@ -749,18 +577,15 @@
                 marker.on('click', (e) => {
                     L.DomEvent.stopPropagation(e);
                     openStoreSheet(store);
-                    // Léger recentrage vers le haut pour que le marqueur reste visible au-dessus du tiroir
                     map.panTo([store.lat - 0.12, store.lng], { animate: true });
                 });
 
                 markersLayer.addLayer(marker);
             });
 
-            // Mise à jour de l'en-tête récapitulatif
             const avgVar = totalPrev > 0 ? ((totalCurr - totalPrev) / totalPrev) * 100 : 0;
             const isGlobalPos = avgVar >= 0;
-            const labelRegion = regionFilter === "ALL" ? "France entière" : regionFilter;
-            document.getElementById('region-summary-text').textContent = `${labelRegion} • ${filtered.length} boutique${filtered.length > 1 ? 's' : ''}`;
+            document.getElementById('region-summary-text').textContent = `${filtered.length} boutique${filtered.length > 1 ? 's' : ''}`;
 
             const kpiPill = document.getElementById('global-kpi-pill');
             const kpiVal = document.getElementById('global-kpi-value');
@@ -774,7 +599,6 @@
                 kpiVal.className = "font-bold text-sm text-red-300 leading-tight mt-0.5 block";
             }
 
-            // Zoom fluide sur la région sélectionnée
             if (regionFilter !== "ALL" && filtered.length > 0) {
                 const group = L.featureGroup(markersLayer.getLayers());
                 map.fitBounds(group.getBounds().pad(0.35), { maxZoom: 11, animate: true, duration: 0.8 });
@@ -784,16 +608,10 @@
             }
         }
 
-        /**
-         * Formatage monétaire français
-         */
         function formatEuro(val) {
             return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(val);
         }
 
-        /**
-         * Ouverture du tiroir de détail d'un magasin
-         */
         function openStoreSheet(store) {
             const isPos = store.variation >= 0;
             const diffEur = store.ca_actuel - store.ca_n_moins_1;
@@ -807,25 +625,18 @@
             const varBox = document.getElementById('sheet-var-box');
             const varText = document.getElementById('sheet-var');
             const diffText = document.getElementById('sheet-diff-eur');
-            const bar = document.getElementById('sheet-progress-bar');
 
             varText.textContent = `${isPos ? '+' : ''}${store.variation}%`;
             diffText.textContent = `${isPos ? '+' : ''}${formatEuro(diffEur)}`;
 
-            // Calcul largeur barre visuelle (50% = neutre, 0% = -50%, 100% = +50%)
-            const pctWidth = Math.min(Math.max(50 + store.variation, 8), 100);
-            bar.style.width = `${pctWidth}%`;
-
             if (isPos) {
                 varBox.className = "bg-brand-sage/10 rounded-2xl p-3 border border-brand-sage/30";
                 varText.className = "block text-sm sm:text-base font-extrabold text-brand-sage mt-0.5";
-                diffText.className = "font-bold text-brand-sage";
-                bar.className = "h-full bg-brand-sage rounded-full transition-all duration-500";
+                diffText.className = "text-sm font-bold text-brand-sage";
             } else {
                 varBox.className = "bg-brand-terracotta/10 rounded-2xl p-3 border border-brand-terracotta/30";
                 varText.className = "block text-sm sm:text-base font-extrabold text-brand-terracotta mt-0.5";
-                diffText.className = "font-bold text-brand-terracotta";
-                bar.className = "h-full bg-brand-terracotta rounded-full transition-all duration-500";
+                diffText.className = "text-sm font-bold text-brand-terracotta";
             }
 
             document.getElementById('store-sheet').classList.remove('translate-y-full');
@@ -835,9 +646,6 @@
             document.getElementById('store-sheet').classList.add('translate-y-full');
         }
 
-        /**
-         * Affichage de la modale de classement des boutiques
-         */
         function openRankingModal() {
             const filtered = currentRegion === "ALL"
                 ? [...allStores]
@@ -846,7 +654,7 @@
             filtered.sort((a, b) => b.variation - a.variation);
 
             document.getElementById('ranking-subtitle').textContent =
-                `${currentRegion === "ALL" ? "France entière" : currentRegion} (${filtered.length} établissements)`;
+                `${currentRegion === "ALL" ? "France" : currentRegion} (${filtered.length} établissements)`;
 
             const listEl = document.getElementById('ranking-list');
             listEl.innerHTML = filtered.map((store, idx) => {
@@ -879,21 +687,16 @@
             openStoreSheet(store);
         };
 
-        /**
-         * Initialisation globale au chargement de la page
-         */
         document.addEventListener('DOMContentLoaded', async () => {
             lucide.createIcons();
             setupPWA();
             allStores = await loadStoresData();
 
-            // Gestion affichage/masquage mot de passe
             const pwdInput = document.getElementById('password');
             document.getElementById('toggle-pwd').addEventListener('click', () => {
                 pwdInput.type = pwdInput.type === 'password' ? 'text' : 'password';
             });
 
-            // Gestion soumission formulaire d'authentification
             document.getElementById('login-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const emailVal = document.getElementById('email').value.trim();
@@ -918,51 +721,27 @@
                 }
             });
 
-            // Déconnexion / verrouillage
             document.getElementById('btn-logout').addEventListener('click', () => {
                 closeStoreSheet();
                 const authScreen = document.getElementById('auth-screen');
                 authScreen.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
             });
 
-            // Filtre par région
             document.getElementById('region-select').addEventListener('change', (e) => {
                 closeStoreSheet();
                 renderMapAndKPIs(e.target.value);
             });
 
-            // Réinitialisation du zoom
             document.getElementById('btn-reset-zoom').addEventListener('click', () => {
                 closeStoreSheet();
                 document.getElementById('region-select').value = "ALL";
                 renderMapAndKPIs("ALL");
             });
 
-            // Fermeture tiroir détail
             document.getElementById('close-sheet').addEventListener('click', closeStoreSheet);
-
-            // Modale Classement
             document.getElementById('btn-toggle-list').addEventListener('click', openRankingModal);
             document.getElementById('close-ranking').addEventListener('click', () => {
                 document.getElementById('ranking-modal').classList.add('hidden');
-            });
-
-            // Modale Installation PWA
-            const openInstall = () => document.getElementById('install-modal').classList.remove('hidden');
-            const btnInstallApp = document.getElementById('btn-install-app');
-            if (btnInstallApp) btnInstallApp.addEventListener('click', openInstall);
-            document.getElementById('show-install-guide-auth').addEventListener('click', openInstall);
-            document.getElementById('close-install').addEventListener('click', () => {
-                document.getElementById('install-modal').classList.add('hidden');
-            });
-
-            document.getElementById('trigger-native-install').addEventListener('click', async () => {
-                if (deferredInstallPrompt) {
-                    deferredInstallPrompt.prompt();
-                    await deferredInstallPrompt.userChoice;
-                    deferredInstallPrompt = null;
-                    document.getElementById('install-modal').classList.add('hidden');
-                }
             });
         });
     </script>
