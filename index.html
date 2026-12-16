@@ -10,12 +10,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="La Panetière">
     <meta name="theme-color" content="#231712">
-    <link rel="manifest" id="pwa-manifest">
+    <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" id="apple-icon">
 
-    <!-- Initialisation PWA immédiate et synchrone avant le parsing complet du DOM -->
+    <!-- Génération de l'icône Apple Touch haute résolution & enregistrement Service Worker -->
     <script>
-        (function initPWAImmediate() {
+        (function initPWA() {
             function createPngIcon(size) {
                 const canvas = document.createElement('canvas');
                 canvas.width = size;
@@ -56,36 +56,12 @@
                 return canvas.toDataURL('image/png');
             }
 
-            const icon180 = createPngIcon(180);
-            const icon192 = createPngIcon(192);
-            const icon512 = createPngIcon(512);
+            document.getElementById('apple-icon').setAttribute('href', createPngIcon(180));
 
-            document.getElementById('apple-icon').setAttribute('href', icon180);
-
-            const baseUrl = window.location.origin + window.location.pathname;
-            const manifestObj = {
-                name: "La Panetière - Pilotage Réseau",
-                short_name: "La Panetière",
-                description: "Suivi des performances et chiffres d'affaires du réseau La Panetière",
-                id: baseUrl,
-                start_url: baseUrl,
-                scope: window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/'),
-                display: "standalone",
-                background_color: "#231712",
-                theme_color: "#231712",
-                orientation: "portrait",
-                icons: [
-                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
-                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" }
-                ]
-            };
-
-            const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-            document.getElementById('pwa-manifest').setAttribute('href', manifestDataUri);
-
-            // Enregistrement du Service Worker (fichier ./sw.js s'il existe sur GitHub Pages)
             if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
-                navigator.serviceWorker.register('./sw.js').catch(() => {});
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+                });
             }
         })();
     </script>
