@@ -9,9 +9,86 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="La Panetière">
-    <meta name="theme-color" content="#2C1A12">
+    <meta name="theme-color" content="#231712">
     <link rel="manifest" id="pwa-manifest">
     <link rel="apple-touch-icon" id="apple-icon">
+
+    <!-- Initialisation PWA immédiate et synchrone avant le parsing complet du DOM -->
+    <script>
+        (function initPWAImmediate() {
+            function createPngIcon(size) {
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#231712';
+                ctx.fillRect(0, 0, size, size);
+
+                ctx.strokeStyle = '#D49A3A';
+                ctx.lineWidth = size * 0.03;
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.lineWidth = size * 0.012;
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size * 0.32, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#D49A3A';
+                ctx.strokeStyle = '#D49A3A';
+                ctx.lineWidth = size * 0.024;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(size / 2, size * 0.70);
+                ctx.lineTo(size / 2, size * 0.30);
+                ctx.stroke();
+
+                [0.36, 0.46, 0.56].forEach((yRatio) => {
+                    const y = size * yRatio;
+                    ctx.beginPath();
+                    ctx.ellipse(size * 0.43, y - size * 0.025, size * 0.055, size * 0.026, Math.PI / 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.ellipse(size * 0.57, y - size * 0.025, size * 0.055, size * 0.026, -Math.PI / 5, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                return canvas.toDataURL('image/png');
+            }
+
+            const icon180 = createPngIcon(180);
+            const icon192 = createPngIcon(192);
+            const icon512 = createPngIcon(512);
+
+            document.getElementById('apple-icon').setAttribute('href', icon180);
+
+            const baseUrl = window.location.origin + window.location.pathname;
+            const manifestObj = {
+                name: "La Panetière - Pilotage Réseau",
+                short_name: "La Panetière",
+                description: "Suivi des performances et chiffres d'affaires du réseau La Panetière",
+                id: baseUrl,
+                start_url: baseUrl,
+                scope: window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/'),
+                display: "standalone",
+                background_color: "#231712",
+                theme_color: "#231712",
+                orientation: "portrait",
+                icons: [
+                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any" }
+                ]
+            };
+
+            const manifestDataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+            document.getElementById('pwa-manifest').setAttribute('href', manifestDataUri);
+
+            // Enregistrement du Service Worker (fichier ./sw.js s'il existe sur GitHub Pages)
+            if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
+        })();
+    </script>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -503,105 +580,14 @@
         let deferredInstallPrompt = null;
 
         /**
-         * Génération dynamique du Manifest PWA, des icônes PNG haute résolution
-         * et d'un Service Worker léger pour garantir l'installabilité sur Chrome (Android) et Safari (iOS)
+         * Écoute de l'événement natif d'installation Android / Chrome
          */
-        function generatePWAIconPNG(size) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-
-            // Fond brun artisanal La Panetière
-            ctx.fillStyle = '#231712';
-            ctx.fillRect(0, 0, size, size);
-
-            // Double cercle doré
-            ctx.strokeStyle = '#D49A3A';
-            ctx.lineWidth = size * 0.03;
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size * 0.38, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.lineWidth = size * 0.012;
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size * 0.32, 0, Math.PI * 2);
-            ctx.stroke();
-
-            // Épi de blé stylisé doré au centre
-            ctx.fillStyle = '#D49A3A';
-            ctx.strokeStyle = '#D49A3A';
-            ctx.lineWidth = size * 0.024;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(size / 2, size * 0.70);
-            ctx.lineTo(size / 2, size * 0.30);
-            ctx.stroke();
-
-            const levels = [0.36, 0.46, 0.56];
-            levels.forEach((yRatio) => {
-                const y = size * yRatio;
-                // Grain gauche
-                ctx.beginPath();
-                ctx.ellipse(size * 0.43, y - size * 0.025, size * 0.055, size * 0.026, Math.PI / 5, 0, Math.PI * 2);
-                ctx.fill();
-                // Grain droit
-                ctx.beginPath();
-                ctx.ellipse(size * 0.57, y - size * 0.025, size * 0.055, size * 0.026, -Math.PI / 5, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            return canvas.toDataURL('image/png');
-        }
-
         function setupPWA() {
-            // 1. Génération des icônes PNG 180x180 (iOS Safari) et 192x192 / 512x512 (Android Chrome)
-            const icon180 = generatePWAIconPNG(180);
-            const icon192 = generatePWAIconPNG(192);
-            const icon512 = generatePWAIconPNG(512);
-
-            document.getElementById('apple-icon').href = icon180;
-
-            // 2. Manifest Web App conforme aux exigences Chrome & Safari
-            const manifest = {
-                name: "La Panetière - Pilotage Réseau",
-                short_name: "La Panetière",
-                description: "Suivi géographique des performances et chiffres d'affaires du réseau La Panetière",
-                start_url: window.location.href,
-                scope: "./",
-                display: "standalone",
-                background_color: "#231712",
-                theme_color: "#231712",
-                orientation: "portrait",
-                icons: [
-                    { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-                    { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-                ]
-            };
-            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-
-            // 3. Enregistrement d'un Service Worker minimal (requis par Chrome Android pour déclencher l'installation PWA)
-            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                const swCode = `
-                    self.addEventListener('install', (event) => { self.skipWaiting(); });
-                    self.addEventListener('activate', (event) => { event.waitUntil(self.clients.claim()); });
-                    self.addEventListener('fetch', (event) => {
-                        event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                const swUrl = URL.createObjectURL(swBlob);
-                navigator.serviceWorker.register(swUrl).catch(() => {
-                    // Ignoré silencieusement dans les environnements sandboxés sans origine dédiée
-                });
-            }
-
-            // 4. Écoute de l'événement natif d'installation Android / Chrome
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
-                document.getElementById('native-prompt-container').classList.remove('hidden');
+                const container = document.getElementById('native-prompt-container');
+                if (container) container.classList.remove('hidden');
             });
         }
 
